@@ -1,0 +1,195 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1.5rem 1rem;max-width:480px;margin:0 auto}
+.hero{text-align:center;padding:2rem 1rem 1.5rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);margin-bottom:1.5rem;border:0.5px solid var(--color-border-tertiary)}
+.logo-icon{width:56px;height:56px;background:#378ADD;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.logo-icon svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.2}
+h1{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px}
+.subtitle{font-size:14px;color:var(--color-text-secondary);line-height:1.5}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+label{font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:6px;font-weight:500}
+input[type=text]{width:100%;padding:10px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:15px;color:var(--color-text-primary);background:var(--color-background-primary);outline:none;transition:border 0.15s}
+input[type=text]:focus{border-color:#378ADD;box-shadow:0 0 0 3px rgba(55,138,221,0.12)}
+input[type=text]::placeholder{color:var(--color-text-tertiary)}
+.btn-main{width:100%;margin-top:12px;padding:12px;background:#378ADD;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.15s,transform 0.1s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-main:active{transform:scale(0.98);opacity:0.9}
+.btn-main:hover{opacity:0.92}
+.btn-main svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.5}
+.qr-section{display:none;text-align:center}
+.qr-section.visible{display:block}
+.qr-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.qr-label{font-size:13px;color:var(--color-text-secondary)}
+.qr-url{font-size:12px;color:#185FA5;word-break:break-all;max-width:100%}
+canvas#qrCanvas{border-radius:8px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;width:100%}
+.btn-action{padding:10px 6px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:12px;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:background 0.12s,transform 0.1s}
+.btn-action:active{transform:scale(0.97)}
+.btn-action:hover{background:var(--color-background-tertiary)}
+.btn-action svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.toast{position:absolute;top:-40px;left:50%;transform:translateX(-50%);background:#1D9E75;color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;opacity:0;transition:opacity 0.3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+.qr-wrapper{position:relative;display:inline-block}
+.tip{font-size:12px;color:var(--color-text-tertiary);text-align:center;margin-top:6px}
+</style>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3"/><rect x="19" y="14" width="2" height="2"/><rect x="14" y="19" width="2" height="2"/><rect x="18" y="19" width="3" height="2"/><rect x="19" y="16" width="2" height="2"/></svg>
+    </div>
+    <h1>QR Sihirbazi</h1>
+    <p class="subtitle">Herhangi bir linki aninda QR koda donusturun.<br>Paylasma, kaydetme ve kopyalama destegi.</p>
+  </div>
+
+  <div class="card">
+    <label>Linkinizi girin</label>
+    <input type="text" id="urlInput" placeholder="https://ornek.com" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"/>
+    <button class="btn-main" id="genBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      QR Kod Olustur
+    </button>
+  </div>
+
+  <div class="qr-section" id="qrSection">
+    <div class="qr-box">
+      <p class="qr-label">QR kodunuz hazir</p>
+      <div class="qr-wrapper">
+        <div class="toast" id="toast">Kopyalandi!</div>
+        <canvas id="qrCanvas" width="200" height="200"></canvas>
+      </div>
+      <p class="qr-url" id="qrUrl"></p>
+      <div class="actions">
+        <button class="btn-action" id="saveBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 15V3M8 11l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2" stroke-linecap="round"/></svg>
+          Kaydet
+        </button>
+        <button class="btn-action" id="shareBtn">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 11.2l8-4.4M8 12.8l8 4.4" stroke-linecap="round"/></svg>
+          Paylas
+        </button>
+        <button class="btn-action" id="copyBtn">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke-linecap="round"/></svg>
+          Kopyala
+        </button>
+      </div>
+    </div>
+    <p class="tip">QR kodu telefonunuzla tarayarak test edin</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  const input=document.getElementById('urlInput');
+  const genBtn=document.getElementById('genBtn');
+  const section=document.getElementById('qrSection');
+  const canvas=document.getElementById('qrCanvas');
+  const urlLabel=document.getElementById('qrUrl');
+  const toast=document.getElementById('toast');
+  let currentDataUrl='';
+
+  function showToast(msg){
+    toast.textContent=msg;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),2000);
+  }
+
+  function normalizeUrl(u){
+    u=u.trim();
+    if(!u) return '';
+    if(!/^https?:\/\//i.test(u)) u='https://'+u;
+    return u;
+  }
+
+  function generateQR(){
+    let url=normalizeUrl(input.value);
+    if(!url){
+      input.focus();
+      input.style.borderColor='#E24B4A';
+      setTimeout(()=>input.style.borderColor='',1500);
+      return;
+    }
+    urlLabel.textContent=url;
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,200,200);
+
+    const tmp=document.createElement('div');
+    tmp.style.cssText='position:absolute;left:-9999px;top:-9999px';
+    document.body.appendChild(tmp);
+
+    new QRCode(tmp,{text:url,width:200,height:200,colorDark:'#0C447C',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+
+    setTimeout(()=>{
+      const img=tmp.querySelector('img')||tmp.querySelector('canvas');
+      if(!img){document.body.removeChild(tmp);return;}
+      const draw=()=>{
+        const src=img.tagName==='IMG'?img.src:img.toDataURL();
+        const i=new Image();
+        i.onload=()=>{
+          ctx.fillStyle='#ffffff';
+          ctx.roundRect?ctx.roundRect(0,0,200,200,8):null;
+          ctx.fill();
+          ctx.drawImage(i,0,0,200,200);
+          currentDataUrl=canvas.toDataURL('image/png');
+          document.body.removeChild(tmp);
+        };
+        i.src=src;
+      };
+      if(img.tagName==='IMG'&&!img.complete) img.onload=draw;
+      else draw();
+    },150);
+
+    section.classList.add('visible');
+    setTimeout(()=>section.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+  }
+
+  genBtn.addEventListener('click',generateQR);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')generateQR();});
+
+  document.getElementById('saveBtn').addEventListener('click',()=>{
+    if(!currentDataUrl){showToast('Once QR olusturun');return;}
+    const a=document.createElement('a');
+    a.href=currentDataUrl;
+    a.download='qrsihirbazi.png';
+    a.click();
+    showToast('Kaydedildi!');
+  });
+
+  document.getElementById('copyBtn').addEventListener('click',async()=>{
+    if(!currentDataUrl){showToast('Once QR olusturun');return;}
+    try{
+      const blob=await(await fetch(currentDataUrl)).blob();
+      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+      showToast('Goruntu kopyalandi!');
+    }catch{
+      const ta=document.createElement('textarea');
+      ta.value=urlLabel.textContent;
+      document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Link kopyalandi!');
+    }
+  });
+
+  document.getElementById('shareBtn').addEventListener('click',async()=>{
+    if(!currentDataUrl){showToast('Once QR olusturun');return;}
+    if(navigator.share){
+      try{
+        const blob=await(await fetch(currentDataUrl)).blob();
+        const file=new File([blob],'qrsihirbazi.png',{type:'image/png'});
+        await navigator.share({title:'QR Sihirbazi',files:[file],text:'QR kodumu paylasiyorum'});
+      }catch(e){
+        if(e.name!=='AbortError') showToast('Paylasim desteklenmiyor');
+      }
+    } else {
+      const a=document.createElement('a');
+      a.href=currentDataUrl;
+      a.download='qrsihirbazi.png';
+      a.click();
+      showToast('Indirildi (paylasim yok)');
+    }
+  });
+})();
+</script>
